@@ -17,6 +17,7 @@ import {
   type ClimbTag,
   type PhantomProvider,
 } from './solana'
+import { downloadProofCard } from './proofcard'
 import './App.css'
 
 const DEMO_ENTRIES: ClimbEntry[] = [
@@ -215,6 +216,17 @@ function App() {
       setNotice('Share link copied. Anyone can view this trail without connecting.')
     } catch {
       setError('Could not copy the link. Copy it from the address bar instead.')
+    }
+  }
+
+  const downloadCard = async () => {
+    if (!address) return
+    setError(null)
+    try {
+      await downloadProofCard(address, entries)
+      setNotice('Proof card downloaded — post it anywhere.')
+    } catch {
+      setError('Could not render the proof card in this browser.')
     }
   }
 
@@ -494,13 +506,25 @@ function App() {
           <div className="panel trail-panel">
             <div className="panel-head">
               <h2>Climb trail</h2>
-              <span className="step-badge">
-                {address
-                  ? isOwner
-                    ? 'your wallet'
-                    : `viewing ${shortAddress(address)}`
-                  : 'sample preview'}
-              </span>
+              <div className="panel-head-actions">
+                <span className="step-badge">
+                  {address
+                    ? isOwner
+                      ? 'your wallet'
+                      : `viewing ${shortAddress(address)}`
+                    : 'sample preview'}
+                </span>
+                {address && (
+                  <button
+                    type="button"
+                    className="btn btn-ghost btn-small"
+                    onClick={downloadCard}
+                    disabled={loadingTrail}
+                  >
+                    Download proof card
+                  </button>
+                )}
+              </div>
             </div>
 
             {loadingTrail && address ? (
@@ -556,7 +580,7 @@ function App() {
           <div className="how-item">
             <span className="how-num">03</span>
             <h3>Own the proof</h3>
-            <p>The update lives on-chain as a memo. Share your trail with a link.</p>
+            <p>The update lives on-chain as a memo. Share your trail with a link or a proof card.</p>
           </div>
         </section>
       </main>

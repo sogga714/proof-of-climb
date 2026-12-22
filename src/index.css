@@ -571,6 +571,14 @@ textarea:focus-visible {
   color: var(--ink);
 }
 
+.panel-head-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
 .step-badge {
   padding: 6px 10px;
   border-radius: 999px;
