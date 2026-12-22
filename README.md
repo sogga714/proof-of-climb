@@ -2,6 +2,11 @@
 
 An on-chain build-in-public journal for the **Build Station Winter Challenge** on Solana.
 
+- **Live demo:** https://sogga714.github.io/proof-of-climb/
+- **Under the hood:** https://sogga714.github.io/proof-of-climb/under-the-hood.html
+- **Demo wallet's real devnet trail:** https://sogga714.github.io/proof-of-climb/?wallet=6r7xcLoLXLSjxUAhhU8sNkM8b2Jynn9ZDfggR9hWhk2a
+- **Pitch deck:** `public/proof-of-climb-deck.pdf`
+
 Every update you log is signed with your wallet and written to Solana devnet as a Memo program instruction. No backend, no database, no account — the chain is the database, and the trail lives at a shareable URL.
 
 ## What it does
