@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Proof of Climb — Pitch Deck</title>
+<style>
+  :root { --bg:#0d100f; --panel:#151b19; --ink:#f3f6f4; --muted:#9fb0a8; --line:#25322d; --lime:#b8f26b; --lime-dim:#7dbb3a; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; background: #050706; color: var(--ink); font-family: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  .deck { display: flex; flex-direction: column; align-items: center; gap: 28px; padding: 28px 0; }
+  .slide { width: 1280px; height: 720px; background: radial-gradient(1200px 600px at 85% -10%, rgba(184,242,107,.14), transparent 60%), var(--bg); border: 1px solid var(--line); border-radius: 18px; padding: 64px 76px; position: relative; overflow: hidden; page-break-after: always; }
+  .slide::after { content: ""; position: absolute; inset: 0; background-image: linear-gradient(rgba(255,255,255,.028) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.028) 1px, transparent 1px); background-size: 48px 48px; pointer-events: none; }
+  .slide > * { position: relative; z-index: 1; }
+  .kicker { color: var(--lime); text-transform: uppercase; letter-spacing: .16em; font-size: 15px; font-weight: 700; margin-bottom: 22px; }
+  h1 { font-size: 86px; line-height: .98; letter-spacing: -3px; margin: 0 0 24px; font-weight: 800; }
+  h1 em { color: var(--lime); font-style: normal; }
+  h2 { font-size: 46px; line-height: 1.06; letter-spacing: -1.4px; margin: 0 0 28px; font-weight: 800; }
+  p.lead { font-size: 26px; line-height: 1.35; color: #d5ded9; max-width: 980px; margin: 0 0 22px; }
+  p, li { font-size: 22px; line-height: 1.42; color: #c9d5cf; }
+  ul { margin: 0; padding-left: 26px; display: grid; gap: 12px; }
+  li strong { color: var(--ink); }
+  .cols { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; }
+  .card { background: rgba(21,27,25,.86); border: 1px solid var(--line); border-radius: 14px; padding: 26px 28px; }
+  .card h3 { margin: 0 0 10px; font-size: 23px; color: var(--lime); }
+  .card p { font-size: 20px; margin: 0; color: #c1cec8; }
+  .big-stat { font-size: 68px; font-weight: 800; letter-spacing: -2px; color: var(--lime); line-height: 1; margin-bottom: 8px; }
+  .label { font-size: 16px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+  .footer { position: absolute; left: 76px; right: 76px; bottom: 30px; display: flex; justify-content: space-between; align-items: center; color: #7f9188; font-size: 16px; z-index: 2; }
+  .footer b { color: var(--lime); font-weight: 700; }
+  code { font-family: ui-monospace, "JetBrains Mono", Consolas, monospace; font-size: .9em; background: #101614; border: 1px solid var(--line); border-radius: 6px; padding: 2px 7px; color: #d9ffad; }
+  .flow { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin: 14px 0 24px; }
+  .flow span { background: var(--panel); border: 1px solid var(--line); border-radius: 999px; padding: 10px 18px; font-size: 19px; color: var(--ink); }
+  .flow i { color: var(--lime); font-style: normal; font-size: 22px; }
+  .brand { display: flex; align-items: center; gap: 12px; font-size: 20px; font-weight: 700; margin-bottom: 48px; letter-spacing: -.2px; }
+  .brand .mark { width: 34px; height: 34px; border-radius: 10px; background: var(--lime); display: grid; place-items: center; color: #0b0f0d; font-size: 20px; }
+  .links { display: grid; gap: 10px; margin-top: 18px; font-size: 21px; color: #d8e2dd; }
+  .links code { font-size: 18px; }
+  .num { position: absolute; right: 58px; top: 48px; font-size: 18px; color: #6f8178; letter-spacing: .12em; z-index: 2; }
+  @media print {
+    @page { size: 1280px 720px; margin: 0; }
+    html, body { background: var(--bg); }
+    .deck { gap: 0; padding: 0; }
+    .slide { border: 0; border-radius: 0; break-after: page; page-break-after: always; }
+  }
+</style>
+</head>
+<body>
+<div class="deck">
+
+  <section class="slide">
+    <div class="brand"><span class="mark">▲</span> Proof of Climb</div>
+    <div class="kicker">Build Station Winter Challenge · 2027</div>
+    <h1>Prove the climb,<br /><em>not the hype.</em></h1>
+    <p class="lead">A build-in-public journal written straight to Solana. Every update is signed by a wallet and stored as an on-chain memo — a durable, shareable record of what you actually shipped.</p>
+    <div class="footer"><span>Daniel Garcia · Solo builder · United States</span><b>01 / 08</b></div>
+  </section>
+
+  <section class="slide">
+    <span class="num">02</span>
+    <div class="kicker">The problem</div>
+    <h2>Progress is scattered, invisible, and easy to fake.</h2>
+    <div class="cols">
+      <div class="card">
+        <h3>Builders</h3>
+        <p>Progress lives in Discord, X posts, and private notes. It disappears in the feed and leaves nothing verifiable for judges, sponsors, or future teammates.</p>
+      </div>
+      <div class="card">
+        <h3>Ecosystems</h3>
+        <p>Hackathons and bounties attract huge participation but lack a simple, wallet-native way to see who is consistently shipping — and what they learned along the way.</p>
+      </div>
+    </div>
+    <p class="lead" style="margin-top:28px; font-size:23px;">The Race Updates bounty alone drew <strong style="color:var(--ink)">150 submissions</strong>; another live Solana bounty had <strong style="color:var(--ink)">1,137</strong>. Builders need an edge that is not follower count.</p>
+    <div class="footer"><span>Evidence: superteam.fun/earn listings, Dec 22 2026</span><b>02 / 08</b></div>
+  </section>
+
+  <section class="slide">
+    <span class="num">03</span>
+    <div class="kicker">The solution</div>
+    <h2>One wallet. One transaction per update. An on-chain trail.</h2>
+    <div class="cols">
+      <div class="card">
+        <h3>Log a climb</h3>
+        <p>Write up to 280 characters, choose a milestone tag, and sign one Solana devnet transaction. No account, no email, no backend.</p>
+      </div>
+      <div class="card">
+        <h3>Share the proof</h3>
+        <p>A public trail URL (<code>?wallet=&lt;address&gt;</code>) renders every update from chain data, with streaks, day counts, and Solana Explorer links.</p>
+      </div>
+    </div>
+    <ul style="margin-top:28px;">
+      <li><strong>Transparent by construction</strong> — entries are transactions anyone can inspect.</li>
+      <li><strong>Beginner-friendly</strong> — devnet only, free SOL, one-click faucet fallback.</li>
+      <li><strong>Honest</strong> — unfinished work and failed experiments count; the trail is the story.</li>
+    </ul>
+    <div class="footer"><span>Solana devnet · Memo program</span><b>03 / 08</b></div>
+  </section>
+
+  <section class="slide">
+    <span class="num">04</span>
+    <div class="kicker">How it works</div>
+    <h2>Serverless, wallet-native architecture.</h2>
+    <div class="flow">
+      <span>Write update</span><i>→</i><span>Phantom signs tx</span><i>→</i><span>Memo instruction</span><i>→</i><span>Devnet</span><i>→</i><span>Trail reads history</span>
+    </div>
+    <div class="cols">
+      <div class="card">
+        <h3>Stack</h3>
+        <p>React + TypeScript + Vite. <code>@solana/web3.js</code> for connection, transaction building, signing, and parsed history. Hosted as static files.</p>
+      </div>
+      <div class="card">
+        <h3>Memo format</h3>
+        <p><code>POC1|tag|unix-ms|text</code> written to the SPL Memo program. The app filters only <code>POC1</code> entries, so the wallet stays clean.</p>
+      </div>
+    </div>
+    <p class="lead" style="margin-top:26px;">One transaction, one memo, no custom program to audit — the smallest possible implementation of verifiable build-in-public.</p>
+    <div class="footer"><span>Program: MemoSq4gqABAXKb96qnH8TysNcWxMyWCqXgDLGmfcHr</span><b>04 / 08</b></div>
+  </section>
+
+  <section class="slide">
+    <span class="num">05</span>
+    <div class="kicker">Progress</div>
+    <h2>Working MVP, shipped in public.</h2>
+    <div class="cols">
+      <div class="card" style="text-align:left;">
+        <div class="big-stat">MVP</div>
+        <div class="label">Builds clean · type-checked · static</div>
+      </div>
+      <div class="card" style="text-align:left;">
+        <div class="big-stat">0</div>
+        <div class="label">Servers or databases required</div>
+      </div>
+    </div>
+    <ul style="margin-top:26px;">
+      <li><strong>Live demo:</strong> <code>proof-of-climb</code> deployed as a static site; sample trail shows the full UX before connecting.</li>
+      <li><strong>Core flow:</strong> connect Phantom, request devnet SOL, sign and log a climb, refresh trail from chain, copy share link, open Explorer.</li>
+      <li><strong>Shipped today:</strong> app scaffolded, contract logic implemented, zero-dependency backend, README and this deck.</li>
+    </ul>
+    <div class="footer"><span>Built solo · December 22, 2026</span><b>05 / 08</b></div>
+  </section>
+
+  <section class="slide">
+    <span class="num">06</span>
+    <div class="kicker">Founder fit</div>
+    <h2>Why me, why this.</h2>
+    <p class="lead">I am a US-based builder who lives in the terminal and learns by shipping. I am new to Solana — this challenge is my first structured build — and Proof of Climb is designed for exactly that position: a simple, honest way to show the work while learning.</p>
+    <ul>
+      <li><strong>Bias to action:</strong> chose a small, shippable idea and got it building instead of waiting for the perfect one.</li>
+      <li><strong>AI-assisted, hands-on:</strong> using modern tooling to move fast, while reading and debugging the actual code.</li>
+      <li><strong>Dogfooding:</strong> I will use Proof of Climb to log this project's own weekly progress, including dead ends.</li>
+    </ul>
+    <div class="footer"><span>Daniel Garcia · @sogga714 on Superteam Earn</span><b>06 / 08</b></div>
+  </section>
+
+  <section class="slide">
+    <span class="num">07</span>
+    <div class="kicker">Roadmap</div>
+    <h2>From memo journal to the builder's proof layer.</h2>
+    <div class="cols">
+      <div class="card">
+        <h3>Next 2 weeks</h3>
+        <p>Real wallet demo video, mobile polish, trail empty state, easier faucet onboarding, first 5 external testers.</p>
+      </div>
+      <div class="card">
+        <h3>Next 6 weeks</h3>
+        <p>Mainnet launch (low-cost memos), public gallery, embeddable trail badge, weekly recap generator, optional auto-share.</p>
+      </div>
+    </div>
+    <div class="card" style="margin-top:26px;">
+      <h3>Longer term</h3>
+      <p>Verified builder profiles for hackathons and bounties, sponsor challenges built on streaks, and portable proof of work that builders own across ecosystems.</p>
+    </div>
+    <div class="footer"><span>Start small · ship weekly · document everything</span><b>07 / 08</b></div>
+  </section>
+
+  <section class="slide">
+    <span class="num">08</span>
+    <div class="brand"><span class="mark">▲</span> Proof of Climb</div>
+    <div class="kicker">Links &amp; next steps</div>
+    <h2>Follow the trail.</h2>
+    <div class="links">
+      <div>Live app: <code id="app-link">https://sogga714.github.io/proof-of-climb/</code></div>
+      <div>Code: <code id="repo-link">https://github.com/sogga714/proof-of-climb</code></div>
+      <div>Superteam Earn: <code>https://superteam.fun/earn/t/sogga714</code></div>
+    </div>
+    <p class="lead" style="margin-top:38px;">Every update I post about this project will be logged on-chain first. The climb is the pitch.</p>
+    <div class="footer"><span>Daniel Garcia · United States · lildanielgarcia66@gmail.com</span><b>08 / 08</b></div>
+  </section>
+
+</div>
+</body>
+</html>
