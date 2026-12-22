@@ -3,6 +3,7 @@
 An on-chain build-in-public journal for the **Build Station Winter Challenge** on Solana.
 
 - **Live demo:** https://sogga714.github.io/proof-of-climb/
+- **Demo video (75s, captioned):** https://github.com/sogga714/proof-of-climb/releases/download/demo-v1/proof-of-climb-demo.mp4
 - **Under the hood:** https://sogga714.github.io/proof-of-climb/under-the-hood.html
 - **Demo wallet's real devnet trail:** https://sogga714.github.io/proof-of-climb/?wallet=6r7xcLoLXLSjxUAhhU8sNkM8b2Jynn9ZDfggR9hWhk2a
 - **Pitch deck:** `public/proof-of-climb-deck.pdf`
