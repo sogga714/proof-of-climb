@@ -78,22 +78,35 @@ function App() {
   const [error, setError] = useState<string | null>(null)
   const [notice, setNotice] = useState<string | null>(null)
 
-  const refreshTrail = useCallback(async (addr: string) => {
-    setLoadingTrail(true)
-    try {
-      const trail = await fetchTrail(addr)
-      setEntries(trail.entries)
-      setGoal(trail.goal)
-      if (trail.goal) {
-        setGoalTarget(String(trail.goal.target))
-        setGoalLabel(trail.goal.label)
+  const refreshTrail = useCallback(
+    async (addr: string, opts?: { silent?: boolean; keepSignature?: string }) => {
+      const silent = opts?.silent ?? false
+      if (!silent) setLoadingTrail(true)
+      try {
+        const trail = await fetchTrail(addr)
+        setEntries((prev) => {
+          if (
+            opts?.keepSignature &&
+            !trail.entries.some((entry) => entry.signature === opts.keepSignature)
+          ) {
+            const kept = prev.find((entry) => entry.signature === opts.keepSignature)
+            if (kept) return [kept, ...trail.entries]
+          }
+          return trail.entries
+        })
+        setGoal(trail.goal)
+        if (trail.goal) {
+          setGoalTarget(String(trail.goal.target))
+          setGoalLabel(trail.goal.label)
+        }
+      } catch (err) {
+        if (!silent) setError(`Could not read the trail: ${friendlyError(err)}`)
+      } finally {
+        if (!silent) setLoadingTrail(false)
       }
-    } catch (err) {
-      setError(`Could not read the trail: ${friendlyError(err)}`)
-    } finally {
-      setLoadingTrail(false)
-    }
-  }, [])
+    },
+    [],
+  )
 
   useEffect(() => {
     const phantom = getPhantom()
@@ -253,10 +266,22 @@ function App() {
     setNotice(null)
     try {
       const signature = await logClimb(provider, address, tag, trimmed)
+      const now = Date.now()
+      const optimistic: ClimbEntry = {
+        signature,
+        tag,
+        text: trimmed,
+        ts: now,
+        blockTime: Math.floor(now / 1000),
+      }
+      setEntries((prev) => [optimistic, ...prev.filter((entry) => entry.signature !== signature)])
       setText('')
       setNotice(`Logged on-chain — ${signature.slice(0, 10)}…`)
-      await refreshTrail(address)
-      setBalance(await getBalance(address))
+      // Refresh in the background so the trail and goal bar update immediately.
+      void refreshTrail(address, { silent: true, keepSignature: signature })
+      void getBalance(address)
+        .then(setBalance)
+        .catch(() => setBalance(null))
     } catch (err) {
       setError(friendlyError(err))
     } finally {
