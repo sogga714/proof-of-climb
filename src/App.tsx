@@ -4,16 +4,18 @@ import {
   computeStreak,
   explorerAddress,
   explorerTx,
-  fetchClimbs,
+  fetchTrail,
   friendlyError,
   getBalance,
   getPhantom,
   isValidAddress,
   logClimb,
+  logGoal,
   requestDevnetSol,
   shortAddress,
   timeAgo,
   type ClimbEntry,
+  type ClimbGoal,
   type ClimbTag,
   type PhantomProvider,
 } from './solana'
@@ -48,12 +50,25 @@ const FAUCET_URL = 'https://faucet.solana.com/'
 const PHANTOM_URL = 'https://phantom.app/download'
 const CHALLENGE_URL = 'https://vn.superteam.fun/winter-challenge/'
 
+const DEMO_GOAL: ClimbGoal = {
+  signature: 'demo-goal',
+  target: 10,
+  label: 'Ship 10 updates',
+  ts: Date.now() - 1000 * 60 * 60 * 72,
+  blockTime: null,
+}
+
 function App() {
   const [provider, setProvider] = useState<PhantomProvider | null>(null)
   const [address, setAddress] = useState<string | null>(null)
   const [isOwner, setIsOwner] = useState(false)
   const [balance, setBalance] = useState<number | null>(null)
   const [entries, setEntries] = useState<ClimbEntry[]>([])
+  const [goal, setGoal] = useState<ClimbGoal | null>(null)
+  const [goalEditing, setGoalEditing] = useState(false)
+  const [goalTarget, setGoalTarget] = useState('10')
+  const [goalLabel, setGoalLabel] = useState('')
+  const [savingGoal, setSavingGoal] = useState(false)
   const [loadingTrail, setLoadingTrail] = useState(false)
   const [connecting, setConnecting] = useState(false)
   const [text, setText] = useState('')
@@ -66,8 +81,13 @@ function App() {
   const refreshTrail = useCallback(async (addr: string) => {
     setLoadingTrail(true)
     try {
-      const climbs = await fetchClimbs(addr)
-      setEntries(climbs)
+      const trail = await fetchTrail(addr)
+      setEntries(trail.entries)
+      setGoal(trail.goal)
+      if (trail.goal) {
+        setGoalTarget(String(trail.goal.target))
+        setGoalLabel(trail.goal.label)
+      }
     } catch (err) {
       setError(`Could not read the trail: ${friendlyError(err)}`)
     } finally {
@@ -107,6 +127,7 @@ function App() {
   useEffect(() => {
     if (!address) {
       setEntries([])
+      setGoal(null)
       setBalance(null)
       return
     }
@@ -154,6 +175,8 @@ function App() {
     setAddress(null)
     setIsOwner(false)
     setEntries([])
+    setGoal(null)
+    setGoalEditing(false)
     setBalance(null)
     setNotice(null)
     window.history.replaceState(null, '', window.location.pathname)
@@ -175,6 +198,39 @@ function App() {
     } finally {
       setAirdropping(false)
     }
+  }
+
+  const saveGoal = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault()
+    if (!provider || !address) return
+    const target = Number(goalTarget)
+    if (!Number.isInteger(target) || target < 1 || target > 100) {
+      setError('Pick a goal between 1 and 100 updates.')
+      return
+    }
+    const label = goalLabel.trim().slice(0, 40)
+    setSavingGoal(true)
+    setError(null)
+    setNotice(null)
+    try {
+      const signature = await logGoal(provider, address, target, label)
+      setNotice(`Next summit saved on-chain — ${signature.slice(0, 10)}…`)
+      setGoalEditing(false)
+      await refreshTrail(address)
+      setBalance(await getBalance(address))
+    } catch (err) {
+      setError(friendlyError(err))
+    } finally {
+      setSavingGoal(false)
+    }
+  }
+
+  const startEditingGoal = () => {
+    setGoalTarget(String(goal?.target ?? 10))
+    setGoalLabel(goal?.label ?? '')
+    setGoalEditing(true)
+    setError(null)
+    setNotice(null)
   }
 
   const submit = async (event: FormEvent<HTMLFormElement>) => {
@@ -233,6 +289,10 @@ function App() {
   const displayEntries = address ? entries : DEMO_ENTRIES
   const stats = useMemo(() => computeStreak(displayEntries), [displayEntries])
   const isSample = !address
+  const displayGoal = address ? goal : DEMO_GOAL
+  const goalProgress = displayGoal
+    ? displayEntries.filter((entry) => entry.ts >= displayGoal.ts).length
+    : 0
 
   const shareUrl = address
     ? `${window.location.origin}${window.location.pathname}?wallet=${address}`
@@ -435,6 +495,117 @@ function App() {
             <span className="stat-sub">Connect a wallet to start your real trail</span>
           </div>
         </section>
+
+        {(isSample || isOwner) && (
+          <section className="goal-card" aria-label="Climb goal">
+            <div className="goal-copy">
+              <span className="goal-eyebrow">
+                {isSample ? 'Sample goal' : 'Next summit'}
+              </span>
+              <h2>
+                {displayGoal
+                  ? displayGoal.label || `${displayGoal.target} updates`
+                  : 'Set your next summit'}
+              </h2>
+              <p>
+                {displayGoal
+                  ? `Log ${displayGoal.target} updates after setting the goal. It is saved on-chain as a signed memo — no backend.`
+                  : 'Pick a number of updates. I will write the commitment on-chain as a signed memo so you can prove it.'}
+              </p>
+            </div>
+
+            {isOwner && goalEditing ? (
+              <form className="goal-form" onSubmit={saveGoal}>
+                <label>
+                  Target updates
+                  <input
+                    type="number"
+                    min={1}
+                    max={100}
+                    step={1}
+                    value={goalTarget}
+                    onChange={(event) => setGoalTarget(event.target.value)}
+                    required
+                  />
+                </label>
+                <label>
+                  Label <span>(optional)</span>
+                  <input
+                    type="text"
+                    maxLength={40}
+                    placeholder="e.g. Ship 10 updates"
+                    value={goalLabel}
+                    onChange={(event) => setGoalLabel(event.target.value)}
+                  />
+                </label>
+                <div className="goal-form-actions">
+                  <button
+                    type="submit"
+                    className="btn btn-primary btn-small"
+                    disabled={savingGoal}
+                  >
+                    {savingGoal ? 'Saving…' : 'Save goal on-chain'}
+                  </button>
+                  <button
+                    type="button"
+                    className="btn btn-small"
+                    onClick={() => setGoalEditing(false)}
+                    disabled={savingGoal}
+                  >
+                    Cancel
+                  </button>
+                </div>
+              </form>
+            ) : displayGoal ? (
+              <div className="goal-progress-wrap">
+                <div className="goal-numbers">
+                  <strong>{goalProgress}</strong>
+                  <span>/ {displayGoal.target} updates</span>
+                </div>
+                <div
+                  className="goal-bar"
+                  role="progressbar"
+                  aria-valuemin={0}
+                  aria-valuemax={displayGoal.target}
+                  aria-valuenow={Math.min(goalProgress, displayGoal.target)}
+                >
+                  <span
+                    style={{
+                      width: `${Math.min(100, (goalProgress / displayGoal.target) * 100)}%`,
+                    }}
+                  />
+                </div>
+                <div className="goal-foot">
+                  <span>
+                    {goalProgress >= displayGoal.target
+                      ? 'Summit reached — set a bigger one.'
+                      : `${displayGoal.target - goalProgress} to go`}
+                  </span>
+                  {isOwner && (
+                    <button
+                      type="button"
+                      className="goal-edit"
+                      onClick={startEditingGoal}
+                    >
+                      Edit goal
+                    </button>
+                  )}
+                </div>
+              </div>
+            ) : (
+              <div className="goal-empty">
+                <button
+                  type="button"
+                  className="btn btn-primary btn-small"
+                  onClick={startEditingGoal}
+                >
+                  Set a goal
+                </button>
+                <span>One memo tx · ~0.000005 SOL</span>
+              </div>
+            )}
+          </section>
+        )}
 
         <section className="workspace">
           <div className="panel log-panel" id="log">

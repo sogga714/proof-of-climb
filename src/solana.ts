@@ -63,7 +63,21 @@ export type ClimbEntry = {
   blockTime: number | null
 }
 
+export type ClimbGoal = {
+  signature: string
+  target: number
+  label: string
+  ts: number
+  blockTime: number | null
+}
+
+export type Trail = {
+  entries: ClimbEntry[]
+  goal: ClimbGoal | null
+}
+
 type ParsedMemo = { tag: string; text: string; ts: number }
+type ParsedGoalMemo = { target: number; label: string; ts: number }
 
 export function parseMemo(raw: string): ParsedMemo | null {
   if (!raw.startsWith('POC1|')) return null
@@ -89,36 +103,55 @@ export function buildMemo(tag: string, text: string): string {
   return `POC1|${tag}|${Date.now()}|${text.trim()}`
 }
 
-function extractClimb(tx: ParsedTransactionWithMeta | null): Omit<ClimbEntry, 'signature' | 'blockTime'> | null {
-  if (!tx || tx.meta?.err) return null
+export function parseGoalMemo(raw: string): ParsedGoalMemo | null {
+  if (!raw.startsWith('POCG1|')) return null
+  const rest = raw.slice(6)
+  const first = rest.indexOf('|')
+  if (first === -1) return null
+  const target = Number(rest.slice(0, first))
+  if (!Number.isInteger(target) || target < 1 || target > 100) return null
+  const remainder = rest.slice(first + 1)
+  const second = remainder.indexOf('|')
+  if (second === -1) return null
+  const parsedTs = Number(remainder.slice(0, second))
+  const label = remainder.slice(second + 1).trim().slice(0, 40)
+  return {
+    target,
+    label,
+    ts: Number.isFinite(parsedTs) ? parsedTs : Date.now(),
+  }
+}
+
+export function buildGoalMemo(target: number, label: string): string {
+  return `POCG1|${target}|${Date.now()}|${label.trim().slice(0, 40)}`
+}
+
+function extractMemos(tx: ParsedTransactionWithMeta | null): string[] {
+  if (!tx || tx.meta?.err) return []
 
   const instructions = [
     ...tx.transaction.message.instructions,
     ...(tx.meta?.innerInstructions ?? []).flatMap((group) => group.instructions),
   ]
+  const memos: string[] = []
 
   for (const ix of instructions) {
     if (ix.programId.toBase58() !== MEMO_PROGRAM_ID.toBase58()) continue
     if (!('parsed' in ix)) continue
 
     const parsed = ix.parsed as unknown
-    let memo: string | null = null
     if (typeof parsed === 'string') {
-      memo = parsed
+      memos.push(parsed)
     } else if (parsed && typeof parsed === 'object' && 'info' in parsed) {
       const info = (parsed as { info?: unknown }).info
-      if (typeof info === 'string') memo = info
+      if (typeof info === 'string') memos.push(info)
     }
-    if (!memo) continue
-
-    const climb = parseMemo(memo)
-    if (climb) return climb
   }
 
-  return null
+  return memos
 }
 
-export async function fetchClimbs(address: string): Promise<ClimbEntry[]> {
+export async function fetchTrail(address: string): Promise<Trail> {
   const pubkey = new PublicKey(address)
   const signatures = await connection.getSignaturesForAddress(
     pubkey,
@@ -133,22 +166,41 @@ export async function fetchClimbs(address: string): Promise<ClimbEntry[]> {
           maxSupportedTransactionVersion: 0,
           commitment: 'confirmed',
         })
-        const parsed = extractClimb(tx)
-        if (!parsed) return null
+        const memos = extractMemos(tx)
+        const climbMemo = memos.map(parseMemo).find((memo) => memo !== null)
+        const goalMemo = memos.map(parseGoalMemo).find((memo) => memo !== null)
+        if (!climbMemo && !goalMemo) return null
+        const blockTime = tx?.blockTime ?? null
         return {
-          signature: item.signature,
-          ...parsed,
-          blockTime: tx?.blockTime ?? null,
-        } satisfies ClimbEntry
+          entry: climbMemo
+            ? ({ signature: item.signature, ...climbMemo, blockTime } satisfies ClimbEntry)
+            : null,
+          goal: goalMemo
+            ? ({ signature: item.signature, ...goalMemo, blockTime } satisfies ClimbGoal)
+            : null,
+        }
       } catch {
         return null
       }
     }),
   )
 
-  return results
-    .filter((entry): entry is ClimbEntry => entry !== null)
-    .sort((a, b) => (b.blockTime ?? Math.floor(b.ts / 1000)) - (a.blockTime ?? Math.floor(a.ts / 1000)))
+  const time = (item: { blockTime: number | null; ts: number }) =>
+    item.blockTime ?? Math.floor(item.ts / 1000)
+
+  const entries = results
+    .flatMap((result) => (result?.entry ? [result.entry] : []))
+    .sort((a, b) => time(b) - time(a))
+
+  const goal = results
+    .flatMap((result) => (result?.goal ? [result.goal] : []))
+    .sort((a, b) => time(b) - time(a))[0] ?? null
+
+  return { entries, goal }
+}
+
+export async function fetchClimbs(address: string): Promise<ClimbEntry[]> {
+  return (await fetchTrail(address)).entries
 }
 
 export async function getBalance(address: string): Promise<number> {
@@ -156,14 +208,12 @@ export async function getBalance(address: string): Promise<number> {
   return lamports / LAMPORTS_PER_SOL
 }
 
-export async function logClimb(
+async function sendMemo(
   provider: PhantomProvider,
   address: string,
-  tag: string,
-  text: string,
+  payload: string,
 ): Promise<string> {
   const pubkey = new PublicKey(address)
-  const payload = buildMemo(tag, text)
 
   const instruction = new TransactionInstruction({
     programId: MEMO_PROGRAM_ID,
@@ -188,6 +238,24 @@ export async function logClimb(
     'confirmed',
   )
   return signature
+}
+
+export async function logClimb(
+  provider: PhantomProvider,
+  address: string,
+  tag: string,
+  text: string,
+): Promise<string> {
+  return sendMemo(provider, address, buildMemo(tag, text))
+}
+
+export async function logGoal(
+  provider: PhantomProvider,
+  address: string,
+  target: number,
+  label: string,
+): Promise<string> {
+  return sendMemo(provider, address, buildGoalMemo(target, label))
 }
 
 export async function requestDevnetSol(address: string): Promise<string> {

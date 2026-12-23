@@ -82,9 +82,10 @@
     <div class="grid2">
       <div class="card">
         <h3>Write</h3>
-        <p>A climb is a UTF-8 memo sent to the SPL Memo program, with the wallet as both signer and fee payer.</p>
+        <p>A climb is a UTF-8 memo sent to the SPL Memo program, with the wallet as both signer and fee payer. Climb goals use the same memo program with a <code>POCG1</code> prefix, so the target lives on-chain beside the trail.</p>
         <pre><span class="c">// build the payload</span>
 <span class="k">POC1</span>|<span class="s">Transaction</span>|<span class="s">1766412345678</span>|<span class="c">Shipped the first on-chain climb log</span>
+<span class="k">POCG1</span>|<span class="s">10</span>|<span class="s">1766412000000</span>|<span class="c">Ship 10 updates</span>
 
 <span class="c">// one instruction, one signature</span>
 <span class="f">new</span> TransactionInstruction({

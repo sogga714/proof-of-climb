@@ -480,6 +480,174 @@ textarea:focus-visible {
   color: #263807;
 }
 
+/* ---------- climb goal ---------- */
+
+.goal-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 28px;
+  margin: 0 0 26px;
+  padding: 24px 28px;
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  background: linear-gradient(135deg, var(--card), #f0ffc9);
+  box-shadow: 0 10px 30px rgba(16, 18, 8, 0.05);
+}
+
+.goal-copy {
+  max-width: 560px;
+}
+
+.goal-eyebrow {
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #5d6b2e;
+}
+
+.goal-card h2 {
+  margin: 6px 0;
+  font-size: 26px;
+  letter-spacing: -0.03em;
+}
+
+.goal-card p {
+  margin: 0;
+  color: var(--ink-soft);
+  font-size: 15px;
+}
+
+.goal-progress-wrap {
+  flex: 1;
+  min-width: 240px;
+  max-width: 380px;
+}
+
+.goal-numbers {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  font-family: var(--mono);
+}
+
+.goal-numbers strong {
+  font: 800 34px/1 var(--sans);
+  letter-spacing: -0.03em;
+}
+
+.goal-numbers span {
+  font-size: 12px;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.goal-bar {
+  height: 12px;
+  margin: 12px 0 10px;
+  border-radius: 999px;
+  background: rgba(16, 18, 8, 0.1);
+  overflow: hidden;
+}
+
+.goal-bar span {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background: var(--ink);
+  transition: width 0.4s ease;
+}
+
+.goal-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 13px;
+  color: var(--ink-soft);
+}
+
+.goal-edit {
+  padding: 0;
+  border: 0;
+  background: none;
+  font: 600 13px var(--sans);
+  color: var(--ink);
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.goal-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.goal-form {
+  display: grid;
+  grid-template-columns: 140px minmax(0, 1fr);
+  gap: 12px 14px;
+  flex: 1;
+  max-width: 540px;
+}
+
+.goal-form label {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ink-soft);
+}
+
+.goal-form label span {
+  font-weight: 500;
+  color: var(--muted);
+}
+
+.goal-form input {
+  width: 100%;
+  padding: 10px 12px;
+  border: 1px solid var(--line-strong);
+  border-radius: 10px;
+  background: var(--card);
+  color: var(--ink);
+  font: 600 14px var(--sans);
+  outline: none;
+}
+
+.goal-form input:focus {
+  border-color: var(--ink);
+}
+
+.goal-form-actions {
+  grid-column: 1 / -1;
+  display: flex;
+  gap: 10px;
+}
+
+@media (max-width: 720px) {
+  .goal-card {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 18px;
+    padding: 22px;
+  }
+
+  .goal-progress-wrap {
+    max-width: none;
+  }
+
+  .goal-form {
+    grid-template-columns: 1fr;
+  }
+}
+
 /* ---------- stats strip ---------- */
 
 .stats {

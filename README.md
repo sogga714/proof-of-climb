@@ -16,12 +16,14 @@ Every update you log is signed with your wallet and written to Solana devnet as 
 - **Claim devnet SOL** in one click (`requestAirdrop` 0.5 SOL) so no real money is needed.
 - **Log a climb**: type a 280-character update, pick a milestone tag (Setup, Wallet, Transaction, First program, Demo, Other), and sign one transaction.
 - **On-chain trail**: the app reads the wallet's transaction history, parses `spl-memo` instructions, and renders only this app's entries as a timeline with a streak counter.
+- **Climb goal**: set a target number of updates and an optional label. The goal is signed and stored as an on-chain memo (`POCG1|target|unix-ms|label`), and the dashboard tracks progress since the goal was set. One transaction, no backend.
 - **Share link / X share** so the trail can be posted for the challenge.
 - **Demo preview** shows sample entries before you connect.
 
 ## How it works
 
-- Memo format: `POC1|<tag>|<unix-ms>|<text>`
+- Climb memo: `POC1|<tag>|<unix-ms>|<text>`
+- Goal memo: `POCG1|<target>|<unix-ms>|<label>`
 - Memo program: `MemoSq4gqABAXKb96qnH8TysNcWxMyWCqXgDLGmfcHr`
 - Client: React + TypeScript + Vite + `@solana/web3.js`
 - Reads through the public devnet RPC (`https://api.devnet.solana.com`), so there is no server component at all.
